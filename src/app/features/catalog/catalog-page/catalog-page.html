@@ -1,4 +1,28 @@
 <main class="catalog-page">
+  <!-- Barra superior con datos del usuario e ícono -->
+  <header class="user-topbar" aria-label="Datos del usuario">
+    <div class="user-topbar__container">
+      @if (currentUser(); as user) {
+        <div class="user-topbar__profile">
+          <span class="user-topbar__icon" aria-hidden="true">
+            <mat-icon aria-hidden="true">person</mat-icon>
+          </span>
+
+          <div class="user-topbar__info">
+            <span class="user-topbar__name">{{ user.fullName }}</span>
+            @if (user.email && user.email !== user.fullName) {
+              <span class="user-topbar__email">{{ user.email }}</span>
+            }
+          </div>
+        </div>
+
+        <span class="user-topbar__badge" aria-hidden="true">
+          {{ userInitials() }}
+        </span>
+      }
+    </div>
+  </header>
+
   <div class="catalog-page__container">
     <header class="catalog-page__header">
       <h1>Explora nuestros cursos</h1>

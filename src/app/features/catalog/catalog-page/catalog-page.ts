@@ -14,14 +14,21 @@ import {
   Inscription,
   SearchScope,
   SearchSuggestion,
+  User,
   UserCatalogResponse,
 } from '../../../models/catalog.models';
 import { CatalogSearch } from '../../../shared/components/catalog-search/catalog-search';
 import { CourseSection } from '../../../shared/components/course-section/course-section';
 import { mapCatalogToCategories } from '../utils/catalog.mapper';
+import { MatIconModule } from '@angular/material/icon';
+
+export interface ActiveUserInfo {
+  fullName: string;
+  email: string;
+}
 
 @Component({
-  imports: [CatalogSearch, CourseSection, DatePipe],
+  imports: [CatalogSearch, CourseSection, DatePipe, MatIconModule],
   selector: 'app-catalog-page',
   styleUrl: './catalog-page.scss',
   templateUrl: './catalog-page.html',
@@ -29,6 +36,21 @@ import { mapCatalogToCategories } from '../utils/catalog.mapper';
 export class CatalogPage implements OnInit {
   // Servicio que consulta los datos del catálogo desde el API
   private readonly catalogService = inject(CourseService);
+
+  // Datos del usuario ingresado obtenidos de UserCatalogResponse
+  readonly currentUser = signal<ActiveUserInfo | null>(null);
+
+  // Iniciales del usuario para el distintivo junto al ícono
+  readonly userInitials = computed(() => {
+    const user = this.currentUser();
+    const baseText = (user?.fullName || user?.email || 'U').trim();
+    const parts = baseText.split(/\s+/);
+
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    }
+    return baseText.slice(0, 2).toUpperCase();
+  });
 
   // Lista de categorías agrupadas por sector
   readonly categories = signal<CategorySection[]>([]);
@@ -66,7 +88,6 @@ export class CatalogPage implements OnInit {
     const query = this.limpiarTexto(this.searchQuery());
     const scope = this.searchScope();
 
-    // Si el buscador está vacío, regresamos todas las categorías completas
     if (!query) {
       return this.categories();
     }
@@ -77,7 +98,6 @@ export class CatalogPage implements OnInit {
       const nombreSector = this.limpiarTexto(category.sector.name);
       const coincideSector = nombreSector.includes(query);
 
-      // Si el filtro es solo por sector, revisamos únicamente el nombre del sector
       if (scope === 'sector') {
         if (coincideSector) {
           resultado.push(category);
@@ -85,18 +105,15 @@ export class CatalogPage implements OnInit {
         continue;
       }
 
-      // Si el filtro es "Todos" y coincide el sector, mostramos toda esa categoría
       if (scope === 'all' && coincideSector) {
         resultado.push(category);
         continue;
       }
 
-      // Buscamos curso por curso dentro de la categoría
       const cursosFiltrados = category.items.filter((item) =>
         this.limpiarTexto(item.course.name).includes(query)
       );
 
-      // Solo agregamos la categoría si encontró al menos un curso coincidente
       if (cursosFiltrados.length > 0) {
         resultado.push({
           ...category,
@@ -128,7 +145,6 @@ export class CatalogPage implements OnInit {
 
     const sugerencias: SearchSuggestion[] = [];
 
-    // Primero agregamos hasta 4 sectores que coincidan con lo escrito
     if (scope !== 'course') {
       for (const category of this.categories()) {
         if (this.limpiarTexto(category.sector.name).includes(query)) {
@@ -151,7 +167,6 @@ export class CatalogPage implements OnInit {
       }
     }
 
-    // Después completamos hasta 8 sugerencias con cursos que coincidan
     if (scope !== 'sector') {
       for (const category of this.categories()) {
         for (const item of category.items) {
@@ -188,7 +203,7 @@ export class CatalogPage implements OnInit {
     this.loadCatalog();
   }
 
-  // Consulta el servicio y agrupa las inscripciones por sector
+  // Consulta el servicio, extrae los datos del usuario y agrupa las inscripciones
   loadCatalog(): void {
     this.loading.set(true);
     this.error.set(null);
@@ -198,6 +213,8 @@ export class CatalogPage implements OnInit {
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
         next: (data: UserCatalogResponse) => {
+          this.currentUser.set(this.extractUserInfo(data));
+
           const categories = mapCatalogToCategories(data);
           this.categories.set(categories);
         },
@@ -208,35 +225,47 @@ export class CatalogPage implements OnInit {
       });
   }
 
-  // Actualiza el texto de búsqueda cuando el usuario escribe
+  private extractUserInfo(data: UserCatalogResponse): ActiveUserInfo | null {
+    const primaryPerson: User | undefined = data.people?.[0];
+    const fullName = [primaryPerson?.name, primaryPerson?.lastName]
+      .filter(Boolean)
+      .join(' ')
+      .trim();
+    const email = (data.email ?? '').trim();
+
+    if (!fullName && !email) {
+      return null;
+    }
+
+    return {
+      fullName: fullName || email,
+      email,
+    };
+  }
+
   onSearchInput(value: string): void {
     this.searchQuery.set(value);
     this.searchFocused.set(true);
   }
 
-  // Abre la lista predictiva al entrar al input
   onSearchFocus(): void {
     this.searchFocused.set(true);
   }
 
-  // Cierra la lista predictiva al salir del input
   onSearchBlur(): void {
     this.searchFocused.set(false);
   }
 
-  // Cambia el tipo de filtro entre todos, por curso o por sector
   setSearchScope(scope: SearchScope): void {
     this.searchScope.set(scope);
   }
 
-  // Reinicia el texto y el filtro del buscador
   clearSearch(): void {
     this.searchQuery.set('');
     this.searchScope.set('all');
     this.searchFocused.set(false);
   }
 
-  // Aplica la sugerencia elegida, abre su sector y oculta el desplegable
   selectSuggestion(suggestion: SearchSuggestion): void {
     this.searchQuery.set(suggestion.label);
     this.searchScope.set(suggestion.type);
@@ -248,7 +277,6 @@ export class CatalogPage implements OnInit {
     this.searchFocused.set(false);
   }
 
-  // Alterna el estado expandido/colapsado de un sector al hacer clic
   toggleSector(sectorId: number): void {
     this.expandedSectorIds.update((current) => {
       const next = new Set(current);
@@ -261,22 +289,18 @@ export class CatalogPage implements OnInit {
     });
   }
 
-  // Devuelve true si el sector está abierto manualmente o por una búsqueda activa
   isSectorExpanded(sectorId: number): boolean {
     return this.hasActiveSearch() || this.expandedSectorIds().has(sectorId);
   }
 
-  // Abre el modal con la información del curso seleccionado
   onCourseSelected(inscription: Inscription): void {
     this.selectedInscription.set(inscription);
   }
 
-  // Cierra el modal de detalle del curso
   closeCourseDetail(): void {
     this.selectedInscription.set(null);
   }
 
-  // Permite cerrar el modal presionando la tecla Escape
   @HostListener('document:keydown.escape')
   onEscapeKey(): void {
     if (this.selectedInscription()) {
@@ -284,7 +308,6 @@ export class CatalogPage implements OnInit {
     }
   }
 
-  // Pasa el texto a minúsculas y quita acentos para comparar más fácil
   private limpiarTexto(texto: string): string {
     return texto
       .toLowerCase()
