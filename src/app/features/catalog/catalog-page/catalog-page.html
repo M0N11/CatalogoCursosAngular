@@ -6,17 +6,42 @@
       <h1>Explora nuestros cursos</h1>
 
       <p>
-        Selecciona una categoría o sector para descubrir los cursos disponibles y consultar tu avance.
+        Selecciona una categoría o sector para descubrir los cursos disponibles.
       </p>
 
       @if (!loading() && !error()) {
         <div class="catalog-page__stats">
-          <span>{{ categories().length }} categorías</span>
-          <span aria-hidden="true">·</span>
-          <span>{{ totalCourses() }} cursos disponibles</span>
+          @if (hasActiveSearch()) {
+            <span>
+              Mostrando {{ filteredCoursesCount() }} de {{ totalCourses() }}
+              cursos en {{ filteredCategories().length }}
+              {{ filteredCategories().length === 1 ? 'categoría' : 'categorías' }}
+            </span>
+          } @else {
+            <span>{{ categories().length }} categorías</span>
+            <span aria-hidden="true">·</span>
+            <span>{{ totalCourses() }} cursos disponibles</span>
+          }
         </div>
       }
     </header>
+
+    <!-- Buscador predictivo por curso y por sector -->
+    @if (!loading() && !error() && categories().length > 0) {
+      <app-catalog-search
+        [query]="searchQuery()"
+        [scope]="searchScope()"
+        [suggestions]="suggestions()"
+        [showSuggestions]="showSuggestions()"
+        (queryChange)="onSearchInput($event)"
+        (scopeChange)="setSearchScope($event)"
+        (clear)="clearSearch()"
+        (suggestionSelect)="selectSuggestion($event)"
+        (searchFocus)="onSearchFocus()"
+        (searchBlur)="onSearchBlur()"
+      />
+    }
+
 
     @if (loading()) {
       <div class="catalog-page__state" role="status">
@@ -38,9 +63,21 @@
       <div class="catalog-page__state">
         No hay categorías disponibles.
       </div>
+    } @else if (filteredCategories().length === 0) {
+      <div class="catalog-page__state">
+        <p>No se encontraron cursos ni sectores para "{{ searchQuery() }}".</p>
+
+        <button
+          type="button"
+          class="catalog-page__retry"
+          (click)="clearSearch()"
+        >
+          Limpiar búsqueda
+        </button>
+      </div>
     } @else {
       <div class="catalog-page__sections">
-        @for (category of categories(); track category.sector.id) {
+        @for (category of filteredCategories(); track category.sector.id) {
           <app-course-section
             [category]="category"
             [expanded]="isSectorExpanded(category.sector.id)"
@@ -52,6 +89,7 @@
     }
   </div>
 
+  <!-- Modal con la información detallada del curso seleccionado -->
   @if (selectedInscription(); as item) {
     <div
       class="course-modal__backdrop"

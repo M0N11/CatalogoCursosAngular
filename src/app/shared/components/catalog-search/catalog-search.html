@@ -1,0 +1,96 @@
+<!-- Barra de búsqueda predictiva por curso y por sector -->
+<section class="catalog-search" aria-label="Buscador de cursos y sectores">
+  <div class="catalog-search__bar">
+    <div class="catalog-search__combobox">
+      <span class="catalog-search__icon" aria-hidden="true">🔍</span>
+
+      <!-- Campo de texto donde el usuario escribe lo que quiere buscar -->
+      <input
+        type="search"
+        class="catalog-search__input"
+        placeholder="Buscar por curso o sector (ej. Tecnología, Asistente web)..."
+        [value]="query()"
+        (input)="queryChange.emit($any($event.target).value)"
+        (focus)="searchFocus.emit()"
+        (blur)="searchBlur.emit()"
+      />
+
+      <!-- Botón para borrar el texto cuando hay una búsqueda escrita -->
+      @if (query().trim().length > 0) {
+        <button
+          type="button"
+          class="catalog-search__clear"
+          aria-label="Limpiar búsqueda"
+          (mousedown)="$event.preventDefault()"
+          (click)="clear.emit()"
+        >
+          ✕
+        </button>
+      }
+
+      <!-- Lista desplegable con sugerencias predictivas -->
+      @if (showSuggestions()) {
+        <ul class="catalog-search__suggestions" role="listbox">
+          @for (suggestion of suggestions(); track suggestion.id) {
+            <li role="option">
+              <button
+                type="button"
+                class="catalog-search__suggestion"
+                (mousedown)="$event.preventDefault()"
+                (click)="suggestionSelect.emit(suggestion)"
+              >
+                <span
+                  class="catalog-search__suggestion-dot"
+                  [style.background]="suggestion.colorTheme"
+                  aria-hidden="true"
+                ></span>
+
+                <span class="catalog-search__suggestion-text">
+                  <strong>
+                    @if (suggestion.icon) {
+                      <span aria-hidden="true">{{ suggestion.icon }}</span>
+                    }
+                    {{ suggestion.label }}
+                  </strong>
+                  <small>{{ suggestion.subtitle }}</small>
+                </span>
+
+                <span class="catalog-search__suggestion-badge">
+                  {{ suggestion.type === 'sector' ? 'Sector' : 'Curso' }}
+                </span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <!-- Botones para elegir si se busca en todo, por curso o por sector -->
+    <div class="catalog-search__scopes" role="group" aria-label="Tipo de filtro">
+      <button
+        type="button"
+        class="catalog-search__scope"
+        [class.catalog-search__scope--active]="scope() === 'all'"
+        (click)="scopeChange.emit('all')"
+      >
+        Todos
+      </button>
+      <button
+        type="button"
+        class="catalog-search__scope"
+        [class.catalog-search__scope--active]="scope() === 'course'"
+        (click)="scopeChange.emit('course')"
+      >
+        Por curso
+      </button>
+      <button
+        type="button"
+        class="catalog-search__scope"
+        [class.catalog-search__scope--active]="scope() === 'sector'"
+        (click)="scopeChange.emit('sector')"
+      >
+        Por sector
+      </button>
+    </div>
+  </div>
+</section>

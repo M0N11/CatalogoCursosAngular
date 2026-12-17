@@ -40,6 +40,20 @@ describe('CatalogPage', () => {
           sector: { id: 1, name: 'Tecnología', colorTheme: '#19AAA3' },
         },
       },
+      {
+        courseId: 103,
+        inscripcionDate: '2026-01-03',
+        certificationDate: '',
+        advance: 20,
+        scoreCourse: 80,
+        folioCertificate: '',
+        anyTest: false,
+        course: {
+          name: 'Dibujo digital',
+          imageUrl: 'https://example.com/3.png',
+          sector: { id: 67, name: 'Arte', colorTheme: '#FF74CE' },
+        },
+      },
     ],
   };
 
@@ -66,9 +80,9 @@ describe('CatalogPage', () => {
   });
 
   it('should group inscriptions by sector and calculate total courses', () => {
-    expect(component.categories().length).toBe(1);
+    expect(component.categories().length).toBe(2);
     expect(component.categories()[0].sector.name).toBe('Tecnología');
-    expect(component.totalCourses()).toBe(2);
+    expect(component.totalCourses()).toBe(3);
     expect(component.loading()).toBe(false);
     expect(component.error()).toBeNull();
   });
@@ -90,5 +104,37 @@ describe('CatalogPage', () => {
 
     expect(component.selectedInscription()?.course.name).toBe('Curso 1');
     expect(compiled.querySelector('.course-modal')).not.toBeNull();
+  });
+
+  it('should filter by course and sector with predictive suggestions', async () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    const input = compiled.querySelector('.catalog-search__input') as HTMLInputElement;
+
+    input.dispatchEvent(new Event('focus'));
+    input.value = 'tecnologia';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    expect(component.showSuggestions()).toBe(true);
+    expect(component.suggestions().some((s) => s.type === 'sector' && s.label === 'Tecnología')).toBe(true);
+    expect(component.filteredCategories().length).toBe(1);
+    expect(component.filteredCoursesCount()).toBe(2);
+
+    input.value = 'dibujo';
+    input.dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+
+    expect(component.suggestions().some((s) => s.type === 'course' && s.label === 'Dibujo digital')).toBe(true);
+    expect(component.filteredCategories().length).toBe(1);
+    expect(component.filteredCategories()[0].sector.id).toBe(67);
+    expect(component.filteredCoursesCount()).toBe(1);
+
+    const optionBtn = compiled.querySelector('.catalog-search__suggestion') as HTMLButtonElement;
+    optionBtn.click();
+    await fixture.whenStable();
+
+    expect(component.searchQuery()).toBe('Dibujo digital');
+    expect(component.showSuggestions()).toBe(false);
+    expect(compiled.querySelectorAll('app-course-card').length).toBe(1);
   });
 });
