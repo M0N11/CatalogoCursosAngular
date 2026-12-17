@@ -1,0 +1,118 @@
+<main class="catalog-page">
+  <div class="catalog-page__container">
+    <header class="catalog-page__header">
+      <span class="catalog-page__eyebrow">OFERTA EDUCATIVA</span>
+
+      <h1>Explora nuestros cursos</h1>
+
+      <p>
+        Selecciona una categoría o sector para descubrir los cursos disponibles y consultar tu avance.
+      </p>
+
+      @if (!loading() && !error()) {
+        <div class="catalog-page__stats">
+          <span>{{ categories().length }} categorías</span>
+          <span aria-hidden="true">·</span>
+          <span>{{ totalCourses() }} cursos disponibles</span>
+        </div>
+      }
+    </header>
+
+    @if (loading()) {
+      <div class="catalog-page__state" role="status">
+        Cargando catálogo de cursos...
+      </div>
+    } @else if (error()) {
+      <div class="catalog-page__state catalog-page__state--error" role="alert">
+        <p>{{ error() }}</p>
+
+        <button
+          type="button"
+          class="catalog-page__retry"
+          (click)="loadCatalog()"
+        >
+          Reintentar
+        </button>
+      </div>
+    } @else if (categories().length === 0) {
+      <div class="catalog-page__state">
+        No hay categorías disponibles.
+      </div>
+    } @else {
+      <div class="catalog-page__sections">
+        @for (category of categories(); track category.sector.id) {
+          <app-course-section
+            [category]="category"
+            [expanded]="isSectorExpanded(category.sector.id)"
+            (toggled)="toggleSector($event)"
+            (courseSelected)="onCourseSelected($event)"
+          />
+        }
+      </div>
+    }
+  </div>
+
+  @if (selectedInscription(); as item) {
+    <div
+      class="course-modal__backdrop"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="item.course.name"
+      (click)="closeCourseDetail()"
+    >
+      <article
+        class="course-modal"
+        [style.--sector-color]="item.course.sector.colorTheme"
+        (click)="$event.stopPropagation()"
+      >
+        <button
+          type="button"
+          class="course-modal__close"
+          aria-label="Cerrar detalle del curso"
+          (click)="closeCourseDetail()"
+        >
+          ✕
+        </button>
+
+        <div class="course-modal__media">
+          <img [src]="item.course.imageUrl" [alt]="item.course.name" />
+        </div>
+
+        <div class="course-modal__body">
+          <span class="course-modal__sector">
+            {{ item.course.sector.name }}
+          </span>
+
+          <h2>{{ item.course.name }}</h2>
+
+          <dl class="course-modal__details">
+            <div>
+              <dt>Avance</dt>
+              <dd>{{ item.advance }}%</dd>
+            </div>
+            <div>
+              <dt>Calificación</dt>
+              <dd>{{ item.scoreCourse }}</dd>
+            </div>
+            <div>
+              <dt>Inscripción</dt>
+              <dd>{{ item.inscripcionDate | date: 'dd/MM/yyyy' }}</dd>
+            </div>
+            @if (item.certificationDate) {
+              <div>
+                <dt>Certificación</dt>
+                <dd>{{ item.certificationDate | date: 'dd/MM/yyyy' }}</dd>
+              </div>
+            }
+          </dl>
+
+          @if (item.folioCertificate) {
+            <p class="course-modal__folio">
+              Folio de certificado: <code>{{ item.folioCertificate }}</code>
+            </p>
+          }
+        </div>
+      </article>
+    </div>
+  }
+</main>
