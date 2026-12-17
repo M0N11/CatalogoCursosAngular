@@ -1,0 +1,45 @@
+<section
+  class="category-section"
+  [class.category-section--expanded]="expanded()"
+  [style.--sector-color]="category().sector.colorTheme"
+>
+  <button
+    type="button"
+    class="category-section__header"
+    [attr.aria-expanded]="expanded()"
+    (click)="onToggle()"
+  >
+    <div class="category-section__identity">
+      <div class="category-section__icon" aria-hidden="true">
+        {{ category().icon }}
+      </div>
+
+      <div class="category-section__meta">
+        <h2>{{ category().sector.name }}</h2>
+        <p>
+          {{ category().items.length }}
+          {{ category().items.length === 1 ? 'curso disponible' : 'cursos disponibles' }}
+        </p>
+      </div>
+    </div>
+
+    <span class="category-section__action">
+      <span class="category-section__action-label">
+        {{ expanded() ? 'Ocultar cursos' : 'Ver cursos' }}
+      </span>
+      <span class="category-section__chevron" aria-hidden="true">▾</span>
+    </span>
+  </button>
+
+  @if (expanded()) {
+    <div class="category-section__grid">
+      @for (inscription of category().items; track inscription.courseId) {
+        <app-course-card
+          [inscription]="inscription"
+          [colorTheme]="category().sector.colorTheme"
+          (courseSelected)="courseSelected.emit($event)"
+        />
+      }
+    </div>
+  }
+</section>
