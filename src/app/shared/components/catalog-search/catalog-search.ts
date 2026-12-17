@@ -1,11 +1,27 @@
 import { Component, input, output } from '@angular/core';
 import {
+  MatAutocompleteModule,
+  MatAutocompleteSelectedEvent,
+} from '@angular/material/autocomplete';
+import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import {
   SearchScope,
   SearchSuggestion,
 } from '../../../models/catalog.models';
 
 @Component({
-  imports: [],
+  imports: [
+    MatFormFieldModule,
+    MatInputModule,
+    MatIconModule,
+    MatButtonModule,
+    MatAutocompleteModule,
+    MatButtonToggleModule,
+  ],
   selector: 'app-catalog-search',
   styleUrl: './catalog-search.scss',
   templateUrl: './catalog-search.html',
@@ -22,4 +38,28 @@ export class CatalogSearch {
   suggestionSelect = output<SearchSuggestion>();
   searchFocus = output<void>();
   searchBlur = output<void>();
+
+  displaySuggestion = (suggestion: SearchSuggestion | string | null): string => {
+    if (!suggestion) {
+      return '';
+    }
+    return typeof suggestion === 'string' ? suggestion : suggestion.label;
+  };
+
+  onInputChange(value: string): void {
+    this.queryChange.emit(value);
+  }
+
+  onOptionSelected(
+    event: MatAutocompleteSelectedEvent,
+    inputEl: HTMLInputElement
+  ): void {
+    const selected = event.option.value as SearchSuggestion | undefined;
+    if (selected && typeof selected === 'object') {
+      // Asegura que el input refleje el texto exacto elegido y dispare la búsqueda
+      inputEl.value = selected.label;
+      this.queryChange.emit(selected.label);
+      this.suggestionSelect.emit(selected);
+    }
+  }
 }

@@ -1,16 +1,18 @@
 <!-- Barra de búsqueda predictiva por curso y por sector -->
 <section class="catalog-search" aria-label="Buscador de cursos y sectores">
   <div class="catalog-search__bar">
-    <div class="catalog-search__combobox">
-      <span class="catalog-search__icon" aria-hidden="true">🔍</span>
+    <mat-form-field appearance="outline" class="catalog-search__field">
+      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
 
       <!-- Campo de texto donde el usuario escribe lo que quiere buscar -->
       <input
-        type="search"
-        class="catalog-search__input"
+        #searchInput
+        type="text"
+        matInput
         placeholder="Buscar por curso o sector (ej. Tecnología, Asistente web)..."
         [value]="query()"
-        (input)="queryChange.emit($any($event.target).value)"
+        [matAutocomplete]="autoSuggestions"
+        (input)="onInputChange($any($event.target).value)"
         (focus)="searchFocus.emit()"
         (blur)="searchBlur.emit()"
       />
@@ -19,78 +21,58 @@
       @if (query().trim().length > 0) {
         <button
           type="button"
-          class="catalog-search__clear"
+          matSuffix
+          matIconButton
           aria-label="Limpiar búsqueda"
           (mousedown)="$event.preventDefault()"
           (click)="clear.emit()"
         >
-          ✕
+          <mat-icon aria-hidden="true">close</mat-icon>
         </button>
       }
 
       <!-- Lista desplegable con sugerencias predictivas -->
-      @if (showSuggestions()) {
-        <ul class="catalog-search__suggestions" role="listbox">
-          @for (suggestion of suggestions(); track suggestion.id) {
-            <li role="option">
-              <button
-                type="button"
-                class="catalog-search__suggestion"
-                (mousedown)="$event.preventDefault()"
-                (click)="suggestionSelect.emit(suggestion)"
-              >
-                <span
-                  class="catalog-search__suggestion-dot"
-                  [style.background]="suggestion.colorTheme"
-                  aria-hidden="true"
-                ></span>
+      <mat-autocomplete
+        #autoSuggestions="matAutocomplete"
+        class="catalog-search__panel"
+        [displayWith]="displaySuggestion"
+        (optionSelected)="onOptionSelected($event, searchInput)"
+      >
+        @for (suggestion of suggestions(); track suggestion.id) {
+          <mat-option [value]="suggestion">
+            <span
+              class="catalog-search__suggestion-dot"
+              [style.background]="suggestion.colorTheme"
+              aria-hidden="true"
+            ></span>
 
-                <span class="catalog-search__suggestion-text">
-                  <strong>
-                    @if (suggestion.icon) {
-                      <span aria-hidden="true">{{ suggestion.icon }}</span>
-                    }
-                    {{ suggestion.label }}
-                  </strong>
-                  <small>{{ suggestion.subtitle }}</small>
-                </span>
+            <span class="catalog-search__suggestion-text">
+              <strong>
+                @if (suggestion.icon) {
+                  <span aria-hidden="true">{{ suggestion.icon }}</span>
+                }
+                {{ suggestion.label }}
+              </strong>
+              <small>{{ suggestion.subtitle }}</small>
+            </span>
 
-                <span class="catalog-search__suggestion-badge">
-                  {{ suggestion.type === 'sector' ? 'Sector' : 'Curso' }}
-                </span>
-              </button>
-            </li>
-          }
-        </ul>
-      }
-    </div>
+            <span class="catalog-search__suggestion-badge">
+              {{ suggestion.type === 'sector' ? 'Sector' : 'Curso' }}
+            </span>
+          </mat-option>
+        }
+      </mat-autocomplete>
+    </mat-form-field>
 
     <!-- Botones para elegir si se busca en todo, por curso o por sector -->
-    <div class="catalog-search__scopes" role="group" aria-label="Tipo de filtro">
-      <button
-        type="button"
-        class="catalog-search__scope"
-        [class.catalog-search__scope--active]="scope() === 'all'"
-        (click)="scopeChange.emit('all')"
-      >
-        Todos
-      </button>
-      <button
-        type="button"
-        class="catalog-search__scope"
-        [class.catalog-search__scope--active]="scope() === 'course'"
-        (click)="scopeChange.emit('course')"
-      >
-        Por curso
-      </button>
-      <button
-        type="button"
-        class="catalog-search__scope"
-        [class.catalog-search__scope--active]="scope() === 'sector'"
-        (click)="scopeChange.emit('sector')"
-      >
-        Por sector
-      </button>
-    </div>
+    <mat-button-toggle-group
+      aria-label="Tipo de filtro"
+      [value]="scope()"
+      (change)="scopeChange.emit($event.value)"
+    >
+      <mat-button-toggle value="all">Todos</mat-button-toggle>
+      <mat-button-toggle value="course">Por curso</mat-button-toggle>
+      <mat-button-toggle value="sector">Por sector</mat-button-toggle>
+    </mat-button-toggle-group>
   </div>
 </section>
