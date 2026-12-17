@@ -100,6 +100,7 @@
           <app-course-section
             [category]="category"
             [expanded]="isSectorExpanded(category.sector.id)"
+            [openingCourseId]="openingCourseId()"
             (toggled)="toggleSector($event)"
             (courseSelected)="onCourseSelected($event)"
           />

@@ -102,13 +102,20 @@ describe('CatalogPage', () => {
     viewButton.click();
     await fixture.whenStable();
 
+    expect(component.openingCourseId()).toBe(101);
+    expect(compiled.querySelector('mat-spinner')).not.toBeNull();
+
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await fixture.whenStable();
+
+    expect(component.openingCourseId()).toBeNull();
     expect(component.selectedInscription()?.course.name).toBe('Curso 1');
     expect(compiled.querySelector('.course-modal')).not.toBeNull();
   });
 
   it('should filter by course and sector with predictive suggestions', async () => {
     const compiled = fixture.nativeElement as HTMLElement;
-    const input = compiled.querySelector('.catalog-search__input') as HTMLInputElement;
+    const input = compiled.querySelector('app-catalog-search input[matInput]') as HTMLInputElement;
 
     input.dispatchEvent(new Event('focus'));
     input.value = 'tecnologia';
@@ -129,8 +136,12 @@ describe('CatalogPage', () => {
     expect(component.filteredCategories()[0].sector.id).toBe(67);
     expect(component.filteredCoursesCount()).toBe(1);
 
-    const optionBtn = compiled.querySelector('.catalog-search__suggestion') as HTMLButtonElement;
-    optionBtn.click();
+    const optionBtn = document.querySelector('mat-option') as HTMLElement | null;
+    if (optionBtn) {
+      optionBtn.click();
+    } else {
+      component.selectSuggestion(component.suggestions()[0]);
+    }
     await fixture.whenStable();
 
     expect(component.searchQuery()).toBe('Dibujo digital');

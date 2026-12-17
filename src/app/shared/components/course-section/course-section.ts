@@ -15,6 +15,9 @@ export class CourseSection {
   // Indica si las tarjetas de esta categoría están visibles o cerradas
   expanded = input<boolean>(false);
 
+  // Id del curso cuyo modal se está abriendo para mostrar el spinner en su card
+  openingCourseId = input<number | null>(null);
+
   // Evento al hacer clic en la cabecera del sector para abrir o cerrar
   toggled = output<number>();
 

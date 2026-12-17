@@ -37,6 +37,7 @@
         <app-course-card
           [inscription]="inscription"
           [colorTheme]="category().sector.colorTheme"
+          [loading]="openingCourseId() === inscription.courseId"
           (courseSelected)="courseSelected.emit($event)"
         />
       }

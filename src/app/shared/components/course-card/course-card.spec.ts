@@ -55,4 +55,15 @@ describe('CourseCard', () => {
 
     expect(selectedCourseId).toBe(1);
   });
+
+  it('should display Material spinner when loading is true', async () => {
+    fixture.componentRef.setInput('loading', true);
+    await fixture.whenStable();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    const button = compiled.querySelector('.course-card__button') as HTMLButtonElement;
+    expect(compiled.querySelector('mat-spinner')).not.toBeNull();
+    expect(button.disabled).toBe(true);
+    expect(button.textContent).toContain('Abriendo...');
+  });
 });

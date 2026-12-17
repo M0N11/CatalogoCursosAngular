@@ -116,6 +116,8 @@
     width: 100%;
     --mat-button-filled-container-color: var(--color-primary);
     --mat-button-filled-label-text-color: #ffffff;
+    --mat-button-filled-disabled-container-color: var(--color-primary);
+    --mat-button-filled-disabled-label-text-color: #ffffff;
     --mat-button-filled-container-shape: var(--radius-sm);
     --mat-button-filled-container-height: 40px;
     --mat-button-filled-label-text-font: inherit;
@@ -123,7 +125,19 @@
     --mat-button-filled-label-text-weight: 600;
     transition: background-color 0.2s ease;
 
-    &:hover {
+    ::ng-deep .mdc-button__label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    &:disabled {
+      opacity: 0.9;
+      cursor: progress;
+    }
+
+    &:hover:not(:disabled) {
       --mat-button-filled-container-color: var(
         --sector-color,
         var(--color-primary-light)
@@ -134,5 +148,10 @@
       outline: 2px solid var(--sector-color, var(--color-accent));
       outline-offset: 2px;
     }
+  }
+
+  &__spinner {
+    --mat-progress-spinner-active-indicator-color: #ffffff;
+    flex-shrink: 0;
   }
 }

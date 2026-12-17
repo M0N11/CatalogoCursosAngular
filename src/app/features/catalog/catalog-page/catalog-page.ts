@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import {
   Component,
   computed,
+  DestroyRef,
   HostListener,
   inject,
   OnInit,
@@ -36,6 +37,10 @@ export interface ActiveUserInfo {
 export class CatalogPage implements OnInit {
   // Servicio que consulta los datos del catálogo desde el API
   private readonly catalogService = inject(CourseService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  // Referencia al temporizador usado para mostrar el spinner al abrir el modal
+  private modalTimerId: ReturnType<typeof setTimeout> | null = null;
 
   // Datos del usuario ingresado obtenidos de UserCatalogResponse
   readonly currentUser = signal<ActiveUserInfo | null>(null);
@@ -60,6 +65,9 @@ export class CatalogPage implements OnInit {
 
   // Curso seleccionado para mostrar en el modal de detalle
   readonly selectedInscription = signal<Inscription | null>(null);
+
+  // Id del curso cuyo modal está en proceso de apertura
+  readonly openingCourseId = signal<number | null>(null);
 
   // Estados de carga y error de la petición HTTP
   readonly loading = signal(true);
@@ -200,6 +208,14 @@ export class CatalogPage implements OnInit {
   );
 
   ngOnInit(): void {
+    // Limpiamos cualquier temporizador pendiente si el componente se destruye
+    this.destroyRef.onDestroy(() => {
+      if (this.modalTimerId !== null) {
+        clearTimeout(this.modalTimerId);
+        this.modalTimerId = null;
+      }
+    });
+
     this.loadCatalog();
   }
 
@@ -293,11 +309,28 @@ export class CatalogPage implements OnInit {
     return this.hasActiveSearch() || this.expandedSectorIds().has(sectorId);
   }
 
+  // Muestra el spinner en el botón "Ver curso" mientras se abre el modal de detalle
   onCourseSelected(inscription: Inscription): void {
-    this.selectedInscription.set(inscription);
+    if (this.openingCourseId() !== null) {
+      return;
+    }
+
+    this.openingCourseId.set(inscription.courseId);
+
+    this.modalTimerId = setTimeout(() => {
+      this.modalTimerId = null;
+      this.selectedInscription.set(inscription);
+      this.openingCourseId.set(null);
+    }, 350);
   }
 
+  // Cierra el modal de detalle del curso
   closeCourseDetail(): void {
+    if (this.modalTimerId !== null) {
+      clearTimeout(this.modalTimerId);
+      this.modalTimerId = null;
+    }
+    this.openingCourseId.set(null);
     this.selectedInscription.set(null);
   }
 

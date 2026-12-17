@@ -55,10 +55,22 @@
       type="button"
       matButton="filled"
       class="course-card__button"
+      [disabled]="loading()"
+      [attr.aria-busy]="loading()"
       (click)="onViewCourse()"
     >
-      Ver curso
-      <span aria-hidden="true">→</span>
+      @if (loading()) {
+        <mat-spinner
+          class="course-card__spinner"
+          diameter="18"
+          strokeWidth="2.5"
+          aria-hidden="true"
+        />
+        <span>Abriendo...</span>
+      } @else {
+        <span>Ver curso</span>
+        <span aria-hidden="true">→</span>
+      }
     </button>
   </mat-card-actions>
 </mat-card>
