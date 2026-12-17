@@ -1,0 +1,135 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.course-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(15, 23, 42, 0.09);
+    border-color: color-mix(in srgb, var(--sector-color, var(--color-accent)) 55%, var(--color-border));
+  }
+
+  &__image {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: #eef2f6;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding: 18px;
+  }
+
+  &__category {
+    display: inline-block;
+    color: var(--sector-color);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+
+  &__title {
+    margin: 8px 0 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--color-text-primary);
+  }
+
+  &__progress {
+    margin-top: 16px;
+  }
+
+  &__progress-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+
+    strong {
+      color: var(--color-primary);
+    }
+  }
+
+  &__progress-track {
+    height: 8px;
+    overflow: hidden;
+    background: #e2e8f0;
+    border-radius: 20px;
+  }
+
+  &__progress-fill {
+    height: 100%;
+    background: var(--sector-color);
+    border-radius: inherit;
+    transition: width 0.3s ease;
+  }
+
+  &__certified {
+    display: inline-block;
+    margin-top: 14px;
+    color: #238447;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  &__button {
+    margin-top: auto;
+    padding: 10px 14px;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-primary);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform 0.15s ease;
+
+    &:hover {
+      background: var(--sector-color, var(--color-primary-light));
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--sector-color, var(--color-accent));
+      outline-offset: 2px;
+    }
+  }
+}
+
+.course-card__progress + .course-card__button,
+.course-card__certified + .course-card__button {
+  margin-top: 18px;
+}

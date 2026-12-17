@@ -1,0 +1,75 @@
+<article
+  class="course-card"
+  [style.--sector-color]="colorTheme()"
+>
+
+  <div class="course-card__image">
+
+    <img
+      [src]="inscription().course.imageUrl"
+      [alt]="inscription().course.name"
+      loading="lazy"
+    />
+
+  </div>
+
+  <div class="course-card__content">
+
+    <span class="course-card__category">
+      {{ inscription().course.sector.name }}
+    </span>
+
+    <h3 class="course-card__title">
+      {{ inscription().course.name }}
+    </h3>
+
+    <div class="course-card__progress">
+
+      <div class="course-card__progress-header">
+
+        <span>Tu progreso</span>
+
+        <strong>
+          {{ inscription().advance }}%
+        </strong>
+
+      </div>
+
+      <div
+        class="course-card__progress-track"
+        role="progressbar"
+        [attr.aria-label]="'Progreso de ' + inscription().course.name"
+        [attr.aria-valuenow]="inscription().advance"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+
+        <div
+          class="course-card__progress-fill"
+          [style.width.%]="inscription().advance"
+        ></div>
+
+      </div>
+
+    </div>
+
+    @if (inscription().folioCertificate) {
+
+      <span class="course-card__certified">
+        ✓ Certificado disponible
+      </span>
+
+    }
+
+    <button
+      type="button"
+      class="course-card__button"
+      (click)="onViewCourse()"
+    >
+      Ver curso
+      <span aria-hidden="true">→</span>
+    </button>
+
+  </div>
+
+</article>
