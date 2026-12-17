@@ -7,11 +7,15 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   overflow: hidden;
   box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+
+  --mat-card-outlined-container-color: var(--color-surface);
+  --mat-card-outlined-container-shape: var(--radius-md);
+  --mat-card-outlined-outline-width: 1px;
+  --mat-card-outlined-outline-color: var(--color-border);
+  --mat-card-outlined-container-elevation: 0 2px 10px rgba(15, 23, 42, 0.04);
+
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease,
@@ -84,18 +88,14 @@
     }
   }
 
-  &__progress-track {
-    height: 8px;
-    overflow: hidden;
-    background: #e2e8f0;
+  &__progress-bar {
+    --mat-progress-bar-active-indicator-color: var(--sector-color);
+    --mat-progress-bar-track-color: #e2e8f0;
+    --mat-progress-bar-active-indicator-height: 8px;
+    --mat-progress-bar-track-height: 8px;
+    --mat-progress-bar-track-shape: 20px;
     border-radius: 20px;
-  }
-
-  &__progress-fill {
-    height: 100%;
-    background: var(--sector-color);
-    border-radius: inherit;
-    transition: width 0.3s ease;
+    overflow: hidden;
   }
 
   &__certified {
@@ -106,27 +106,28 @@
     font-weight: 700;
   }
 
-  &__button {
+  &__actions {
+    padding: 18px;
     margin-top: auto;
-    padding: 10px 14px;
+    min-height: 0;
+  }
+
+  &__button {
     width: 100%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border: 0;
-    border-radius: var(--radius-sm);
-    background: var(--color-primary);
-    color: #ffffff;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition:
-      background-color 0.2s ease,
-      transform 0.15s ease;
+    --mat-button-filled-container-color: var(--color-primary);
+    --mat-button-filled-label-text-color: #ffffff;
+    --mat-button-filled-container-shape: var(--radius-sm);
+    --mat-button-filled-container-height: 40px;
+    --mat-button-filled-label-text-font: inherit;
+    --mat-button-filled-label-text-size: 14px;
+    --mat-button-filled-label-text-weight: 600;
+    transition: background-color 0.2s ease;
 
     &:hover {
-      background: var(--sector-color, var(--color-primary-light));
+      --mat-button-filled-container-color: var(
+        --sector-color,
+        var(--color-primary-light)
+      );
     }
 
     &:focus-visible {
@@ -134,9 +135,4 @@
       outline-offset: 2px;
     }
   }
-}
-
-.course-card__progress + .course-card__button,
-.course-card__certified + .course-card__button {
-  margin-top: 18px;
 }

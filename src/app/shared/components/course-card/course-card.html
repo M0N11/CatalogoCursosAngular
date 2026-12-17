@@ -1,20 +1,17 @@
-<article
+<mat-card
+  appearance="outlined"
   class="course-card"
   [style.--sector-color]="colorTheme()"
 >
-
   <div class="course-card__image">
-
     <img
       [src]="inscription().course.imageUrl"
       [alt]="inscription().course.name"
       loading="lazy"
     />
-
   </div>
 
-  <div class="course-card__content">
-
+  <mat-card-content class="course-card__content">
     <span class="course-card__category">
       {{ inscription().course.sector.name }}
     </span>
@@ -35,22 +32,12 @@
 
       </div>
 
-      <div
-        class="course-card__progress-track"
-        role="progressbar"
+      <mat-progress-bar
+        class="course-card__progress-bar"
+        mode="determinate"
+        [value]="inscription().advance"
         [attr.aria-label]="'Progreso de ' + inscription().course.name"
-        [attr.aria-valuenow]="inscription().advance"
-        aria-valuemin="0"
-        aria-valuemax="100"
-      >
-
-        <div
-          class="course-card__progress-fill"
-          [style.width.%]="inscription().advance"
-        ></div>
-
-      </div>
-
+      />
     </div>
 
     @if (inscription().folioCertificate) {
@@ -60,16 +47,18 @@
       </span>
 
     }
+  </mat-card-content>
 
+
+  <mat-card-actions class="course-card__actions">
     <button
       type="button"
+      matButton="filled"
       class="course-card__button"
       (click)="onViewCourse()"
     >
       Ver curso
       <span aria-hidden="true">→</span>
     </button>
-
-  </div>
-
-</article>
+  </mat-card-actions>
+</mat-card>

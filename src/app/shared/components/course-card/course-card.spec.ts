@@ -39,4 +39,20 @@ describe('CourseCard', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should render Material card with progress bar and emit selection on click', () => {
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('mat-card')).not.toBeNull();
+    expect(compiled.querySelector('mat-progress-bar')?.getAttribute('aria-valuenow')).toBe('50');
+
+    let selectedCourseId: number | undefined;
+    component.courseSelected.subscribe((item) => {
+      selectedCourseId = item.courseId;
+    });
+
+    const button = compiled.querySelector('.course-card__button') as HTMLButtonElement;
+    button.click();
+
+    expect(selectedCourseId).toBe(1);
+  });
 });
