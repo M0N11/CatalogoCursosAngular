@@ -119,14 +119,18 @@ catalogo-cursos-angular/
 
 Si se contara con más tiempo para evolucionar el proyecto, se priorizarían las siguientes mejoras:
 
-1. **Pruebas unitarias y E2E más completas**:
+1. **Pruebas unitarias**:
    - Añadir más pruebas con `HttpTestingController` para `CourseService` y escenarios de error/reintento en `CatalogPage`.
    - Incorporar más escenarios de pruebas unitarias dedicadas para `CatalogSearch` y `mapCatalogToCategories`.
 2. **Rendimiento ante catálogos grandes**:
    - Implementar paginación por categoría,  o Virtual Scroll (`@angular/cdk/scrolling`) si el número de sectores o cursos creciera significativamente.
 3. **Manejo de errores HTTP y observabilidad**:
    - Añadir un `HttpInterceptor` centralizado con reintentos automáticos, manejo diferenciado por códigos de estado (`4xx`, `5xx`, pérdida de red) para notificarle al usuario qué está pasando y notificaciones con `MatSnackBar` para que el usuario tenga notición y retroalimentación sobre los flujos.
-5. **Accesibilidad y navegación**:
+4. **Accesibilidad y navegación**:
    - Migrar el modal de detalle a `MatDialog` para contar de forma nativa con focus-trap, restauración de foco y gestión de overlays del CDK.
    - Incorporar soporte de **environments** (`environment.ts` / `environment.development.ts`) para alternar entre el proxy local y la URL productiva con CORS habilitado.
    - Optimizar el presupuesto inicial del bundle y de `catalog-page.scss` mediante lazy loading de rutas (`loadComponent`).
+5. **Tipado estricto**:
+   - Revisar propiedades como fechas, porcentajes, folios de certificado (folioCertificate), descripciones o arreglos vacíos (people, inscriptions, courses) para modelar explícitamente su nulabilidad o ausencia en lugar de asumir que siempre existen.
+6. **Diferenciar contratos crudos de la API (DTO / response) frente a modelos de dominio y vista**:
+   - Separar estrictamente lo que devuelve el servicio HTTP (por ejemplo, campos que pueden venir null, undefined, en otro formato o con nombres inconsistentes) de los modelos internos que consume la UI.
