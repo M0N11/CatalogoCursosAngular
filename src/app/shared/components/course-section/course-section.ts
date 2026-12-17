@@ -9,12 +9,19 @@ import { CourseCard } from '../course-card/course-card';
   templateUrl: './course-section.html',
 })
 export class CourseSection {
+  // Información del sector y los cursos que pertenecen a él
   category = input.required<CategorySection>();
+
+  // Indica si las tarjetas de esta categoría están visibles o cerradas
   expanded = input<boolean>(false);
 
+  // Evento al hacer clic en la cabecera del sector para abrir o cerrar
   toggled = output<number>();
+
+  // Reenvía al componente padre el curso seleccionado dentro de esta sección
   courseSelected = output<Inscription>();
 
+  // Emite el id del sector cuando el usuario hace clic en la categoría
   onToggle(): void {
     this.toggled.emit(this.category().sector.id);
   }

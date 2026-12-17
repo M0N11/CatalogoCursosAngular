@@ -4,6 +4,7 @@ import {
   UserCatalogResponse,
 } from '../../../models/catalog.models';
 
+// Mapa de íconos por id de sector para mostrar junto al título de cada categoría
 const SECTOR_ICONS: Record<number, string> = {
   1: '🌱',
   2: '🛒',
@@ -28,6 +29,7 @@ const SECTOR_ICONS: Record<number, string> = {
   82: '📚',
 };
 
+// Agrupa las inscripciones recibidas del servicio por el id del sector de cada curso
 export function mapCatalogToCategories(
   response: UserCatalogResponse
 ): CategorySection[] {
